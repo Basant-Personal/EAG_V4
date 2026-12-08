@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ResearchMate</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true">R</div>
+        <div>
+          <p class="eyebrow">YOUR RESEARCH LIBRARY</p>
+          <h1>ResearchMate</h1>
+        </div>
+      </header>
+
+      <p id="status-message" class="status-message" role="status" aria-live="polite">
+        Getting this page ready…
+      </p>
+
+      <section class="summary-panel" aria-labelledby="summary-heading">
+        <div class="section-heading summary-heading">
+          <div>
+            <p class="eyebrow">ON-DEVICE AI</p>
+            <h2 id="summary-heading">Page summary</h2>
+          </div>
+          <span class="ai-mark" aria-hidden="true">✦</span>
+        </div>
+        <div class="summary-controls">
+          <label class="style-control" for="summary-style">
+            <span>Style</span>
+            <select id="summary-style">
+              <option value="short">Short</option>
+              <option value="key-points" selected>Key Points</option>
+              <option value="detailed">Detailed</option>
+            </select>
+          </label>
+          <button id="summarize-button" class="button button-primary" type="button">Summarise Page</button>
+        </div>
+        <p id="summary-status" class="summary-status" role="status" aria-live="polite">Uses Chrome’s built-in on-device summarizer.</p>
+        <progress id="download-progress" class="download-progress" max="1" value="0" hidden></progress>
+        <div id="summary-result" class="summary-result" hidden>
+          <div id="summary-content" class="markdown-content"></div>
+          <button id="save-summary" class="button button-quiet save-summary" type="button">Save summary with this page</button>
+        </div>
+      </section>
+
+      <section class="composer" aria-labelledby="form-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">CAPTURE A THOUGHT</p>
+            <h2 id="form-heading">Save a research item</h2>
+          </div>
+          <span class="sparkle" aria-hidden="true">✳</span>
+        </div>
+
+        <form id="research-form">
+          <label for="page-title">Page title</label>
+          <input id="page-title" name="title" type="text" placeholder="Page title" required>
+
+          <label for="page-url">Page URL</label>
+          <input id="page-url" name="url" type="url" placeholder="https://example.com" required>
+
+          <label for="selected-text">Selected text <span class="optional">optional</span></label>
+          <textarea id="selected-text" name="selectedText" rows="3" placeholder="Select text on the page before opening ResearchMate"></textarea>
+
+          <label for="personal-note">Personal note <span class="optional">optional</span></label>
+          <textarea id="personal-note" name="note" rows="2" placeholder="What do you want to remember?"></textarea>
+
+          <div id="edit-summary-field" class="edit-summary-field" hidden>
+            <label for="edit-summary">AI summary <span class="optional">Markdown supported</span></label>
+            <textarea id="edit-summary" name="summary" rows="5" placeholder="Edit the saved summary or add one here"></textarea>
+          </div>
+
+          <label for="item-tags">Tags <span class="optional">separate with commas</span></label>
+          <input id="item-tags" name="tags" type="text" placeholder="e.g. AI, product research">
+
+          <div class="form-actions">
+            <button id="cancel-edit" class="button button-quiet" type="button" hidden>Cancel edit</button>
+            <button id="save-button" class="button button-primary" type="submit">
+              <span aria-hidden="true">＋</span> Save research
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="library" aria-labelledby="library-heading">
+        <div class="library-heading">
+          <div>
+            <p class="eyebrow">COLLECTED SO FAR</p>
+            <h2 id="library-heading">Your library <span id="item-count" class="count">0</span></h2>
+          </div>
+        </div>
+
+        <label class="search-box" for="search-input">
+          <span aria-hidden="true" class="search-icon">⌕</span>
+          <input id="search-input" type="search" placeholder="Search titles, notes, tags…" autocomplete="off">
+          <span class="shortcut-hint" aria-hidden="true">⌘ K</span>
+        </label>
+
+        <div id="research-list" class="research-list" aria-live="polite"></div>
+      </section>
+      <footer>Saved privately in this Chrome profile</footer>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
