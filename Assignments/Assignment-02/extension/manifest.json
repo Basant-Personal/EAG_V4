@@ -1,0 +1,17 @@
+
+{
+  "manifest_version": 3,
+  "name": "AI Agent Playground",
+  "version": "1.0.0",
+  "description": "Explore AI responses with streaming and structured JSON validation.",
+  "host_permissions": [
+    "http://127.0.0.1:8000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open AI Agent Playground"
+  }
+}
+

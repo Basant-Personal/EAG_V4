@@ -1,0 +1,92 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Agent Playground</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+
+  <body>
+    <main class="app-shell">
+
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true">AI</div>
+        <div>
+          <p class="eyebrow">ENGINEERING AGENTS PROGRAM</p>
+          <h1>AI Agent Playground</h1>
+        </div>
+      </header>
+
+      <section class="composer">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">INTERACT WITH AI</p>
+            <h2>Enter your prompt</h2>
+          </div>
+        </div>
+
+        <form id="prompt-form">
+          <label for="prompt-input">Your prompt</label>
+          <textarea
+            id="prompt-input"
+            rows="5"
+            placeholder="e.g. Explain how an AI agent works..."
+            required
+          ></textarea>
+
+          <button
+            id="generate-button"
+            class="button button-primary"
+            type="submit"
+          >
+            Generate Response
+          </button>
+        </form>
+      </section>
+      
+
+      <div class="output-grid">
+
+        <section class="response-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">LIVE OUTPUT</p>
+              <h2>Streaming response</h2>
+            </div>
+          </div>
+
+          <p id="status-message" class="status-message"
+             role="status" aria-live="polite">
+            Ready to generate.
+          </p>
+
+          <div id="stream-output" class="stream-output"
+               aria-live="polite">
+          </div>
+        </section>
+
+        <section class="result-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">VALIDATED OUTPUT</p>
+              <h2>Structured AI response</h2>
+            </div>
+          </div>
+
+          <div id="structured-result" class="structured-result">
+            <p>Your validated response will appear here.</p>
+          </div>
+        </section>
+
+      </div>
+
+      <footer>Powered by Gemini and FastAPI</footer>
+
+
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

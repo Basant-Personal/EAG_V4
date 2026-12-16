@@ -1,8 +1,8 @@
 from unittest.mock import patch
 
-import test_gemini_retry
 from google.genai.errors import APIError
 
+import test_gemini_retry
 
 with patch.object(
     test_gemini_retry.client.models,
