@@ -2,6 +2,7 @@ const API_URL = "http://127.0.0.1:8000/generate/stream";
 
 const promptForm = document.getElementById("prompt-form");
 const promptInput = document.getElementById("prompt-input");
+const providerSelect = document.getElementById("provider-select");
 const generateButton = document.getElementById("generate-button");
 
 const statusMessage = document.getElementById("status-message");
@@ -64,6 +65,7 @@ function handleServerEvent(eventName, data) {
 
     case "chunk":
       streamOutput.textContent += data.text;
+      streamOutput.scrollTop = streamOutput.scrollHeight;
       break;
 
     case "retry":
@@ -108,7 +110,10 @@ async function generateResponse(prompt) {
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ prompt })
+      body: JSON.stringify({
+        prompt,
+        provider: providerSelect.value
+})
     });
 
     if (!response.ok) {

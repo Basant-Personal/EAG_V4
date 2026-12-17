@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from pydantic import ValidationError
 
 
@@ -36,5 +38,26 @@ def generate_with_retry():
     print("\nBoth attempts failed. Stopping without a third attempt.")
 
 
-if __name__ == "__main__":
-    generate_with_retry()
+def test_stops_after_two_validation_failures():
+
+    with patch(
+        __name__ + ".generate_and_validate",
+        side_effect=ValidationError.from_exception_data(
+            "AIResponse",
+            [
+                {
+                    "type": "literal_error",
+                    "loc": ("difficulty",),
+                    "input": "expert",
+                    "ctx": {
+                        "expected": "'beginner', 'intermediate' or 'advanced'"
+                    },
+                }
+            ],
+        ),
+    ) as mock_generate:
+
+        result = generate_with_retry()
+
+        assert result is None
+        assert mock_generate.call_count == 2

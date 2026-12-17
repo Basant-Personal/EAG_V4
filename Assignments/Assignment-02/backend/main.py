@@ -1,15 +1,16 @@
 import json
 import os
 import time
+from typing import Literal
 
+import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 from google import genai
 from google.genai.errors import APIError
-from pydantic import BaseModel, ValidationError
-
 from models import AIResponse
+from pydantic import BaseModel, ValidationError
 
 load_dotenv()
 
@@ -36,6 +37,36 @@ def generate_gemini_stream(prompt: str):
     )
 
 
+def generate_ollama_stream(prompt: str):
+    """Open an Ollama streaming request."""
+
+    with httpx.stream(
+        "POST",
+        "http://localhost:11434/api/generate",
+        json={
+            "model": "gemma3:4b",
+            "prompt": prompt,
+            "format": AIResponse.model_json_schema(),
+            "stream": True,
+        },
+        timeout=300.0,
+    ) as response:
+
+        response.raise_for_status()
+
+        for line in response.iter_lines():
+            if not line:
+                continue
+
+            data = json.loads(line)
+
+            if data.get("error"):
+                raise RuntimeError(data["error"])
+
+            if data.get("response"):
+                yield data["response"]
+
+
 
 def format_sse(event: str, data: dict) -> str:
     """Format data as a Server-Sent Event."""
@@ -43,6 +74,7 @@ def format_sse(event: str, data: dict) -> str:
 
 class GenerateRequest(BaseModel):
     prompt: str
+    provider: Literal["gemini", "ollama"] = "gemini"
 
 app = FastAPI(
     title="AI Agent API",
@@ -100,18 +132,23 @@ def generate_stream(request: GenerateRequest):
                         }
                     )
 
-                    response_stream = generate_gemini_stream(prompt)
+                    if request.provider == "gemini":
+                        response_stream = generate_gemini_stream(prompt)
+                    else:
+                        response_stream = generate_ollama_stream(prompt)
 
                     for chunk in response_stream:
-                        if chunk.text:
-                            complete_response += chunk.text
+                        text = chunk.text if request.provider == "gemini" else chunk
+
+                        if text:
+                            complete_response += text
 
                             yield format_sse(
                                 "chunk",
                                 {
                                     "schema_attempt": schema_attempt,
                                     "api_attempt": api_attempt,
-                                    "text": chunk.text
+                                    "text": text
                                 }
                             )
 

@@ -4,9 +4,8 @@ import time
 from dotenv import load_dotenv
 from google import genai
 from google.genai.errors import APIError
-from pydantic import ValidationError
-
 from models import AIResponse
+from pydantic import ValidationError
 
 # Load API key from .env
 load_dotenv()

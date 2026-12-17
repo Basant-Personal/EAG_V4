@@ -14,7 +14,7 @@
       <header class="topbar">
         <div class="brand-mark" aria-hidden="true">AI</div>
         <div>
-          <p class="eyebrow">ENGINEERING AGENTS PROGRAM</p>
+          <p class="eyebrow">ENGINEERING AGENTS PROGRAM - EAG V4</p>
           <h1>AI Agent Playground</h1>
         </div>
       </header>
@@ -23,12 +23,17 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow">INTERACT WITH AI</p>
-            <h2>Enter your prompt</h2>
           </div>
         </div>
 
         <form id="prompt-form">
-          <label for="prompt-input">Your prompt</label>
+           <label for="provider-select">Select AI Provider</label>
+           <select id="provider-select">
+              <option value="gemini">Gemini (Cloud)</option>
+              <option value="ollama">Ollama – Gemma 3 4B (Local)</option>
+            </select>
+
+          <label for="prompt-input">Enter Your prompt</label>
           <textarea
             id="prompt-input"
             rows="5"
@@ -82,7 +87,7 @@
 
       </div>
 
-      <footer>Powered by Gemini and FastAPI</footer>
+      <footer>Powered by FastAPI · Gemini · Ollama</footer>
 
 
     </main>

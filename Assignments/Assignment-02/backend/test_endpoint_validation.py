@@ -1,52 +1,51 @@
-from fastapi.testclient import TestClient
-
 import main
+from fastapi.testclient import TestClient
 from models import AIResponse
 
-client = TestClient(main.app)
 
-# A valid response matching our Pydantic schema
-valid_result = AIResponse(
-    title="AI Agents",
-    summary="An AI agent perceives, reasons, and acts.",
-    key_points=["Perceive", "Reason", "Act"],
-    technical_terms=[],
-    difficulty="beginner",
-)
+def test_endpoint_retries_after_validation_failure(monkeypatch):
 
-# Simulate two streams:
-# First response is invalid JSON.
-# Second response is valid JSON.
-simulated_streams = [
-    ['{"title": "Incomplete response"'],
-    [valid_result.model_dump_json()],
-]
+    client = TestClient(main.app)
 
-call_count = 0
+    valid_result = AIResponse(
+        title="AI Agents",
+        summary="An AI agent perceives, reasons, and acts.",
+        key_points=["Perceive", "Reason", "Act"],
+        technical_terms=[],
+        difficulty="beginner",
+    )
 
+    simulated_streams = [
+        ['{"title": "Incomplete response"'],
+        [valid_result.model_dump_json()],
+    ]
 
-def fake_gemini_stream(prompt):
-    global call_count
+    call_count = 0
 
-    response = simulated_streams[call_count]
-    call_count += 1
+    def fake_gemini_stream(prompt):
+        nonlocal call_count
 
-    class FakeChunk:
-        def __init__(self, text):
-            self.text = text
+        response = simulated_streams[call_count]
+        call_count += 1
 
-    return [FakeChunk(text) for text in response]
+        class FakeChunk:
+            def __init__(self, text):
+                self.text = text
 
+        return [FakeChunk(text) for text in response]
 
-# Replace the actual Gemini stream function with our simulation
-main.generate_gemini_stream = fake_gemini_stream
+    monkeypatch.setattr(
+        main,
+        "generate_gemini_stream",
+        fake_gemini_stream,
+    )
 
-response = client.post(
-    "/generate/stream",
-    json={"prompt": "Explain AI agents"},
-)
+    response = client.post(
+        "/generate/stream",
+        json={"prompt": "Explain AI agents", "provider": "gemini"},
+    )
 
-print("HTTP status:", response.status_code)
-print("\nSSE response:\n")
-print(response.text)
-print("\nNumber of simulated streams:", call_count)
+    assert response.status_code == 200
+    assert "event: validation_failed" in response.text
+    assert "event: complete" in response.text
+    assert call_count == 2

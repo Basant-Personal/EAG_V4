@@ -1,4 +1,3 @@
-
 from models import AIResponse
 
 sample_data = {
@@ -19,14 +18,10 @@ sample_data = {
 }
 
 # Validate the sample data
-from pydantic import ValidationError
-
-# Validate the sample data
-try:
+def test_valid_sample_data():
     result = AIResponse.model_validate(sample_data)
-    print("Validation successful!")
-    print(result)
 
-except ValidationError as error:
-    print("\nValidation failed!")
-    print(error)
+    assert result.title == "Introduction to AI Agents"
+    assert result.difficulty == "intermediate"
+    assert len(result.key_points) == 3
+    assert len(result.technical_terms) == 1

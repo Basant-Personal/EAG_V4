@@ -3,58 +3,62 @@ import os
 
 from dotenv import load_dotenv
 from google import genai
+from models import AIResponse
 from pydantic import ValidationError
 
-from models import AIResponse
 
-# Load API key
-load_dotenv()
-api_key = os.getenv("GEMINI_API_KEY")
+def main():
 
-if not api_key:
-    raise ValueError("GEMINI_API_KEY not found in .env")
+    # Load API key
+    load_dotenv()
+    api_key = os.getenv("GEMINI_API_KEY")
 
-# Initialise Gemini client
-client = genai.Client(api_key=api_key)
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY not found in .env")
 
-# Ask Gemini to generate structured JSON
-prompt = """
-Explain the concept of an AI agent.
+    # Initialise Gemini client
+    client = genai.Client(api_key=api_key)
 
-Return a structured response containing:
-- title
-- summary
-- key_points
-- technical_terms
-- difficulty
+    # Ask Gemini to generate structured JSON
+    prompt = """
+    Explain the concept of an AI agent.
 
-Follow the required JSON schema exactly.
-"""
+    Return a structured response containing:
+    - title
+    - summary
+    - key_points
+    - technical_terms
+    - difficulty
 
-response = client.models.generate_content(
-    model="gemini-3.5-flash-lite",
-    contents=prompt,
-    config={
-        "response_mime_type": "application/json",
-        "response_json_schema": AIResponse.model_json_schema(),
-    }
-)
+    Follow the required JSON schema exactly.
+    """
 
-# Display raw JSON
-print("\nGemini raw JSON response:\n")
-print(response.text)
+    response = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents=prompt,
+        config={
+            "response_mime_type": "application/json",
+            "response_json_schema": AIResponse.model_json_schema(),
+        }
+    )
 
-# Validate JSON using Pydantic
-try:
-    result = AIResponse.model_validate_json(response.text)
+    print("\nGemini raw JSON response:\n")
+    print(response.text)
 
-    print("\nPydantic validation successful!")
-    print(result)
+    try:
+        result = AIResponse.model_validate_json(response.text)
 
-except ValidationError as error:
-    print("\nPydantic validation failed!")
-    print(error)
+        print("\nPydantic validation successful!")
+        print(result)
 
-except (json.JSONDecodeError, TypeError) as error:
-    print("\nCould not parse Gemini response as JSON!")
-    print(error)
+    except ValidationError as error:
+        print("\nPydantic validation failed!")
+        print(error)
+
+    except (json.JSONDecodeError, TypeError) as error:
+        print("\nCould not parse Gemini response as JSON!")
+        print(error)
+
+
+if __name__ == "__main__":
+    main()
