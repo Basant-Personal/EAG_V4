@@ -76,7 +76,15 @@ def test_fetch_public_webpage():
     print(f"Content preview: {response['content'][:300]}")
 
 
-from tools.calculate_metrics import calculate_metrics
+from tools.calculate_metrics import (
+    calculate_absolute_return,
+    calculate_cagr,
+    calculate_cagr_from_dates,
+    calculate_fund_performance,
+    calculate_fund_performance_for_period,
+    calculate_metrics,
+    select_nav_records,
+)
 
 
 def test_latency_reduction():
@@ -234,3 +242,415 @@ def test_unclaimed_plan_excluded():
         "", "", 1000.00, date(2026, 12, 1)
     )
     assert record.comparison_category == "Other"
+
+def test_absolute_return_positive():
+    """Verify positive absolute return."""
+    result = calculate_absolute_return(100, 150)
+
+    assert result["absolute_return_percentage"] == 50.0
+
+
+def test_absolute_return_negative():
+    """Verify negative absolute return."""
+    result = calculate_absolute_return(100, 80)
+
+    assert result["absolute_return_percentage"] == -20.0
+
+
+def test_absolute_return_no_change():
+    """Verify zero return when NAV remains unchanged."""
+    result = calculate_absolute_return(100, 100)
+
+    assert result["absolute_return_percentage"] == 0.0
+
+
+def test_absolute_return_invalid_starting_nav():
+    """Verify starting NAV must be positive."""
+    result = calculate_absolute_return(0, 150)
+
+    assert "error" in result
+
+
+def test_absolute_return_negative_ending_nav():
+    """Verify negative ending NAV is rejected."""
+    result = calculate_absolute_return(100, -10)
+
+    assert "error" in result
+
+
+def test_cagr_positive_return():
+    """Verify CAGR for a positive investment return."""
+    result = calculate_cagr(100, 150, 5)
+
+    assert result["cagr_percentage"] == 8.45
+
+
+def test_cagr_negative_return():
+    """Verify CAGR for a declining investment."""
+    result = calculate_cagr(100, 80, 5)
+
+    assert result["cagr_percentage"] == -4.36
+
+
+def test_cagr_no_change():
+    """Verify CAGR when NAV remains unchanged."""
+    result = calculate_cagr(100, 100, 5)
+
+    assert result["cagr_percentage"] == 0.0
+
+
+def test_cagr_invalid_starting_nav():
+    """Verify starting NAV must be positive."""
+    result = calculate_cagr(0, 150, 5)
+
+    assert "error" in result
+
+
+def test_cagr_invalid_ending_nav():
+    """Verify ending NAV must be positive."""
+    result = calculate_cagr(100, 0, 5)
+
+    assert "error" in result
+
+
+def test_cagr_invalid_period():
+    """Verify investment period must be positive."""
+    result = calculate_cagr(100, 150, 0)
+
+    assert "error" in result
+
+def test_cagr_from_dates_positive_return():
+    """Verify CAGR using actual dates."""
+    result = calculate_cagr_from_dates(
+        100, 150,
+        date(2021, 1, 1),
+        date(2026, 1, 1)
+    )
+
+    assert result["elapsed_days"] == 1826
+    assert result["cagr_percentage"] == 8.45
+
+
+def test_cagr_from_dates_negative_return():
+    """Verify CAGR for a declining investment."""
+    result = calculate_cagr_from_dates(
+        100, 80,
+        date(2021, 1, 1),
+        date(2026, 1, 1)
+    )
+
+    assert result["cagr_percentage"] == -4.37
+
+
+def test_cagr_from_dates_invalid_starting_nav():
+    """Verify starting NAV must be positive."""
+    result = calculate_cagr_from_dates(
+        0, 150,
+        date(2021, 1, 1),
+        date(2026, 1, 1)
+    )
+
+    assert "error" in result
+
+
+def test_cagr_from_dates_invalid_ending_nav():
+    """Verify ending NAV must be positive."""
+    result = calculate_cagr_from_dates(
+        100, 0,
+        date(2021, 1, 1),
+        date(2026, 1, 1)
+    )
+
+    assert "error" in result
+
+
+def test_cagr_from_dates_same_date():
+    """Verify identical dates are rejected."""
+    result = calculate_cagr_from_dates(
+        100, 150,
+        date(2026, 1, 1),
+        date(2026, 1, 1)
+    )
+
+    assert "error" in result
+
+
+def test_cagr_from_dates_reversed_dates():
+    """Verify reversed dates are rejected."""
+    result = calculate_cagr_from_dates(
+        100, 150,
+        date(2026, 1, 1),
+        date(2021, 1, 1)
+    )
+
+    assert "error" in result
+
+def test_fund_performance_calculation():
+    """Verify complete fund performance calculation."""
+
+    start_record = NAVRecord(
+        103490, "Quantum Value Fund",
+        "Direct Plan", "Growth Option",
+        "INF000000001", "", 100.0, date(2021, 1, 1)
+    )
+
+    end_record = NAVRecord(
+        103490, "Quantum Value Fund",
+        "Direct Plan", "Growth Option",
+        "INF000000001", "", 150.0, date(2026, 1, 1)
+    )
+
+    result = calculate_fund_performance(start_record, end_record)
+
+    assert result["scheme_name"] == "Quantum Value Fund"
+    assert result["category"] == "Direct Growth"
+    assert result["absolute_return_percentage"] == 50.0
+    assert result["cagr_percentage"] == 8.45
+
+
+def test_fund_performance_different_scheme_codes():
+    """Verify different scheme codes are rejected."""
+
+    start_record = NAVRecord(
+        103490, "Quantum Value Fund",
+        "Direct Plan", "Growth Option",
+        "", "", 100.0, date(2021, 1, 1)
+    )
+
+    end_record = NAVRecord(
+        141068, "Quantum Value Fund",
+        "Direct Plan", "Growth Option",
+        "", "", 150.0, date(2026, 1, 1)
+    )
+
+    result = calculate_fund_performance(start_record, end_record)
+
+    assert "error" in result
+
+
+def test_fund_performance_different_categories():
+    """Verify different comparison categories are rejected."""
+
+    start_record = NAVRecord(
+        103490, "Quantum Value Fund",
+        "Direct Plan", "Growth Option",
+        "", "", 100.0, date(2021, 1, 1)
+    )
+
+    end_record = NAVRecord(
+        103490, "Quantum Value Fund",
+        "Regular Plan", "Growth Option",
+        "", "", 150.0, date(2026, 1, 1)
+    )
+
+    result = calculate_fund_performance(start_record, end_record)
+
+    assert "error" in result
+
+def test_select_nav_records():
+    """Verify correct starting and ending NAV selection."""
+
+    records = [
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 100.0, date(2021, 1, 5)
+        ),
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 120.0, date(2023, 1, 5)
+        ),
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 150.0, date(2026, 1, 5)
+        )
+    ]
+
+    start, end = select_nav_records(
+        records, 103490, "Direct Growth",
+        date(2021, 1, 1), date(2026, 1, 10)
+    )
+
+    assert start.nav_date == date(2021, 1, 5)
+    assert end.nav_date == date(2026, 1, 5)
+    assert start.nav == 100.0
+    assert end.nav == 150.0
+
+
+def test_select_nav_records_wrong_scheme():
+    """Verify that an unknown scheme code is rejected."""
+
+    records = [
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 100.0, date(2021, 1, 5)
+        )
+    ]
+
+    result = select_nav_records(
+        records, 999999, "Direct Growth",
+        date(2021, 1, 1), date(2026, 1, 1)
+    )
+
+    assert "error" in result
+
+
+def test_select_nav_records_wrong_category():
+    """Verify that a mismatched category is rejected."""
+
+    records = [
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 100.0, date(2021, 1, 5)
+        )
+    ]
+
+    result = select_nav_records(
+        records, 103490, "Regular Growth",
+        date(2021, 1, 1), date(2026, 1, 1)
+    )
+
+    assert "error" in result
+
+
+def test_select_nav_records_no_data_in_period():
+    """Verify that records outside the requested period are rejected."""
+
+    records = [
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 100.0, date(2020, 1, 5)
+        )
+    ]
+
+    result = select_nav_records(
+        records, 103490, "Direct Growth",
+        date(2021, 1, 1), date(2026, 1, 1)
+    )
+
+    assert "error" in result
+
+def test_select_nav_records_single_observation():
+    """Verify that a single NAV observation is insufficient."""
+
+    records = [
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 100.0, date(2021, 1, 5)
+        )
+    ]
+
+    result = select_nav_records(
+        records, 103490, "Direct Growth",
+        date(2021, 1, 1), date(2026, 1, 1)
+    )
+
+    assert "error" in result
+
+def test_fund_performance_for_period():
+    """Verify end-to-end historical performance calculation."""
+
+    records = [
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 100.0, date(2021, 1, 5)
+        ),
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 150.0, date(2026, 1, 5)
+        )
+    ]
+
+    result = calculate_fund_performance_for_period(
+        records,
+        103490,
+        "Direct Growth",
+        date(2021, 1, 1),
+        date(2026, 1, 10)
+    )
+
+    assert result["scheme_name"] == "Quantum Value Fund"
+    assert result["category"] == "Direct Growth"
+    assert result["absolute_return_percentage"] == 50.0
+    assert result["cagr_percentage"] == 8.45
+
+
+def test_fund_performance_for_period_no_matching_scheme():
+    """Verify missing scheme returns an error."""
+
+    records = [
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 100.0, date(2021, 1, 5)
+        )
+    ]
+
+    result = calculate_fund_performance_for_period(
+        records,
+        999999,
+        "Direct Growth",
+        date(2021, 1, 1),
+        date(2026, 1, 10)
+    )
+
+    assert "error" in result
+
+def test_fund_performance_short_period_warning():
+    """Verify CAGR warning for a period shorter than one year."""
+
+    records = [
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 100.0, date(2026, 1, 1)
+        ),
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 105.0, date(2026, 6, 1)
+        )
+    ]
+
+    result = calculate_fund_performance_for_period(
+        records, 103490, "Direct Growth",
+        date(2026, 1, 1), date(2026, 6, 1)
+    )
+
+    assert result["cagr_reliable"] is False
+    assert result["cagr_warning"] is not None
+    assert result["period_days"] == 151
+
+
+def test_fund_performance_long_period_no_warning():
+    """Verify CAGR reporting for a period longer than one year."""
+
+    records = [
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 100.0, date(2024, 1, 1)
+        ),
+        NAVRecord(
+            103490, "Quantum Value Fund",
+            "Direct Plan", "Growth Option",
+            "", "", 120.0, date(2026, 1, 1)
+        )
+    ]
+
+    result = calculate_fund_performance_for_period(
+        records, 103490, "Direct Growth",
+        date(2024, 1, 1), date(2026, 1, 1)
+    )
+
+    assert result["cagr_reliable"] is True
+    assert result["cagr_warning"] is None
+    assert result["period_days"] == 731
