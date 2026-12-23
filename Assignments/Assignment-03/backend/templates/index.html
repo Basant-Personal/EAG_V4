@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mutual Fund Research Agent</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <header class="app-header">
+        <div>
+            <h1>Mutual Fund Research Agent</h1>
+            <p>Agentic AI research assistant for Indian mutual funds</p>
+        </div>
+       
+    </header>
+
+    <main class="app-container">
+
+        <section class="research-panel">
+            <h2>Research Question</h2>
+
+            <form id="researchForm">
+                <label for="researchQuery">
+                    What would you like to research?
+                </label>
+
+                <textarea
+                    id="researchQuery"
+                    placeholder="Example: Analyse the performance of a mutual fund..."
+                    rows="5"
+                    required
+                ></textarea>
+
+                <button type="submit" id="researchButton">
+                    Run Research
+                </button>
+            </form>
+
+            <div class="examples">
+                <h3>Example Questions</h3>
+                
+                <button class="example-query" type="button">
+                    Analyse the performance of Axis Liquid Fund.
+                </button>
+                <button class="example-query" type="button">
+                    Calculate the absolute return and CAGR of HDFC Flexicap Fund Direct Growth over the last 3 months. Also show the starting NAV, ending NAV, and the period used for the calculation.
+                </button>
+                <button class="example-query" type="button">
+                    Compare HDFC Flexicap Fund and Kotak Multicap funds, including expense ratios and investment objectives, and compare performances.
+                </button>
+            </div>
+        </section>
+
+        <section class="answer-panel">
+
+            <div class="panel-heading">
+                <h2>Research Findings</h2>
+                <span class="status-badge" id="systemStatus">Ready</span>
+            </div>
+
+            <div id="answer" class="answer-content">
+                <p>Your research findings will appear here.</p>
+            </div>
+
+        </section>
+
+        
+        <section class="execution-panel">
+
+            <div class="section-header">
+                <h2>Agent Execution Trace</h2>
+                <p class="header-description">
+                    Follow the agent's LLM interactions and tool executions.
+                </p>
+            </div>
+
+            <div class="execution-content">
+                <div id="executionTrace">
+                    <p>Execution steps will appear here after research begins.</p>
+                </div>
+            </div>
+
+        </section>
+
+
+    </main>
+
+    <footer>
+        <p>Mutual Fund Research Agent | AI-powered research for Indian mutual funds</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+    <script src="/static/app.js"></script>
+
+</body>
+</html>

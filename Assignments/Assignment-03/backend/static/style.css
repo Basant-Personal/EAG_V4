@@ -1,0 +1,601 @@
+/* ==================================================
+   Mutual Fund Research Agent
+   Consolidated Application Styles
+   ================================================== */
+
+/* 1. Global settings */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f4f6f9;
+    color: #243247;
+    line-height: 1.5;
+}
+
+/* 2. Application header */
+
+.app-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 20px;
+    background: #17365d;
+    color: white;
+}
+
+.app-header h1 {
+    margin: 0;
+    font-size: 23px;
+    line-height: 1.3;
+}
+
+.app-header p {
+    margin: 3px 0 0;
+    font-size: 14px;
+    color: #d7e2f0;
+}
+
+/* 3. Main application layout */
+
+.app-container {
+    width: calc(100% - 32px);
+    max-width: 1800px;
+    margin: 16px auto;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 0.85fr 1.65fr;
+    gap: 14px;
+    align-items: stretch;
+}
+
+/* 4. Main panels */
+
+.research-panel,
+.answer-panel,
+.execution-panel {
+    background: white;
+    border: 1px solid #e1e6ed;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(20, 40, 70, 0.04);
+}
+
+/* Main dashboard panels have equal height */
+
+.research-panel,
+.answer-panel {
+    height: 370px;
+    min-height: 370px;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* 5. Section headers */
+
+.research-panel > h2,
+.answer-panel > .panel-heading h2 {
+    margin: 0;
+    padding: 14px 20px;
+    background: #17365d;
+    color: #ffffff;
+    font-size: 18px;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #17365d;
+    flex-shrink: 0;
+}
+
+.panel-heading h2 {
+    background: transparent;
+}
+
+.panel-heading .status-badge {
+    margin-right: 20px;
+    flex-shrink: 0;
+}
+
+/* 6. Status badge */
+
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #e2f4e8;
+    color: #23643a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* 7. Research question panel */
+
+.research-panel form,
+.research-panel .examples {
+    margin-left: 20px;
+    margin-right: 20px;
+}
+
+.research-panel form {
+    margin-top: 10px;
+}
+
+.research-panel label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.research-panel textarea {
+    display: block;
+    width: 100%;
+    height: 65px;
+    min-height: 65px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    resize: vertical;
+}
+
+textarea:focus {
+    outline: 2px solid #8bb7e8;
+    border-color: #356da8;
+}
+
+button {
+    cursor: pointer;
+    font: inherit;
+}
+
+#researchButton {
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px 12px;
+    min-height: 42px;
+    border: none;
+    border-radius: 8px;
+    background: #245b91;
+    color: white;
+    font-weight: 600;
+}
+
+#researchButton:hover {
+    background: #173f6b;
+}
+
+#researchButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* 8. Example research questions */
+
+.research-panel .examples {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+.examples h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+}
+
+.example-query {
+    display: block;
+    width: 100%;
+    min-height: 27px;
+    margin: 3px 0;
+    padding: 5px 8px;
+    text-align: left;
+    background: #f5f8fc;
+    border: 1px solid #dce5ef;
+    border-radius: 7px;
+    color: #34465e;
+    font-size: 12px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.example-query:hover {
+    background: #e9f1fa;
+}
+
+/* 9. Research findings panel */
+
+.answer-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Findings area scrolls independently */
+
+.answer-content {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    max-height: none;
+    padding: 12px 18px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+
+/* 10. Markdown formatting */
+
+#answer {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.markdown-content {
+    font-size: 16px;
+    line-height: 1.55;
+    color: #243247;
+    overflow-wrap: anywhere;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3 {
+    color: #17365d;
+    background: transparent;
+    padding: 0;
+    line-height: 1.3;
+}
+
+.markdown-content h1 {
+    font-size: 22px;
+    margin: 18px 0 10px;
+}
+
+.markdown-content h2 {
+    font-size: 19px;
+    margin: 18px 0 9px;
+}
+
+.markdown-content h3 {
+    font-size: 17px;
+    margin: 14px 0 7px;
+}
+
+.markdown-content p {
+    margin: 0 0 10px;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+    padding-left: 24px;
+    margin: 7px 0 12px;
+}
+
+.markdown-content li {
+    margin-bottom: 6px;
+}
+
+.markdown-content li > ul,
+.markdown-content li > ol {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+.markdown-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 18px;
+    font-size: 14px;
+}
+
+.markdown-content th,
+.markdown-content td {
+    padding: 9px 11px;
+    border: 1px solid #dce3eb;
+    text-align: left;
+    vertical-align: top;
+}
+
+.markdown-content th {
+    background: #edf2f8;
+    color: #17365d;
+    font-weight: 600;
+}
+
+.markdown-content tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.markdown-content a {
+    color: #245b91;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+.markdown-content a:hover {
+    color: #173f6b;
+}
+
+.markdown-content code {
+    padding: 2px 5px;
+    background: #eef2f7;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.markdown-content pre {
+    padding: 12px;
+    background: #f0f3f7;
+    border-radius: 7px;
+    overflow-x: auto;
+}
+
+.markdown-content blockquote {
+    margin: 12px 0;
+    padding: 9px 14px;
+    border-left: 4px solid #477db5;
+    background: #f5f8fc;
+    color: #475569;
+    font-size: 14px;
+}
+
+
+/* 11. Agent execution trace panel */
+
+.execution-panel {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    min-height: 150px;
+    max-height: 600px;
+    height: auto;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* Execution trace header */
+
+.section-header {
+    background: #17365d;
+    text-align: center;
+    padding: 12px 20px;
+    flex-shrink: 0;
+}
+
+.section-header h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 18px;
+}
+
+/* Scrollable execution trace content */
+
+.execution-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 18px;
+}
+
+.execution-content .section-description {
+    margin: 2px 0 8px;
+}
+
+#executionTrace {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#executionTrace > p:last-child {
+    margin-bottom: 0;
+}
+
+/* 12. Execution trace cards */
+
+.trace-card {
+    padding: 12px;
+    border: 1px solid #dce5ef;
+    border-radius: 9px;
+    background: #fafcff;
+}
+
+.trace-card h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: #24496f;
+}
+
+.llm-card {
+    border-left: 4px solid #477db5;
+}
+
+.tool-card {
+    border-left: 4px solid #29966b;
+}
+
+.trace-success {
+    color: #237447;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.trace-error {
+    color: #b42318;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Expandable tool arguments and results */
+
+.trace-card details {
+    margin-top: 8px;
+    border-top: 1px solid #e5eaf0;
+    padding-top: 8px;
+}
+
+.trace-card summary {
+    cursor: pointer;
+    color: #315f8c;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.trace-card pre {
+    margin-top: 8px;
+    padding: 10px;
+    background: #f0f3f7;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+/* 13. Footer */
+
+footer {
+    margin-top: 8px;
+    padding: 10px 12px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* 14. Responsive layout */
+
+@media (max-width: 760px) {
+    .app-header {
+        padding: 12px 15px;
+    }
+
+    .app-header h1 {
+        font-size: 20px;
+    }
+
+    .app-container {
+        width: calc(100% - 24px);
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin: 12px auto;
+    }
+
+    .research-panel {
+        height: auto;
+        min-height: 330px;
+        overflow-y: auto;
+    }
+
+    .answer-panel {
+        height: 370px;
+        min-height: 370px;
+    }
+
+    .execution-panel {
+        grid-column: auto;
+        max-height: 400px;
+    }
+
+    .execution-content {
+        max-height: 340px;
+    }
+
+    .research-panel form,
+    .research-panel .examples {
+        margin-left: 15px;
+        margin-right: 15px;
+    }
+
+    .panel-heading .status-badge {
+        margin-right: 12px;
+    }
+}
+
+/* Description within the execution trace header */
+.execution-panel .header-description {
+    color: #D6E2F0;
+    font-size: 13px;
+    font-weight: 400;
+    text-align: center;
+    margin: 3px 0 0;
+}
+
+/* Research loading indicator */
+
+.research-loader {
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.spinner-circle {
+    width: 150px;
+    height: 150px;
+    border: 4px solid #dce5ef;
+    border-top-color: #245b8f;
+    border-right-color: #245b8f;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+    animation: research-spin 2s linear infinite;
+}
+
+.spinner-text {
+    position: absolute;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1b395e;
+    white-space: nowrap;
+
+    /* Keep the text upright while the circle rotates */
+    animation: research-counter-spin 2s linear infinite;
+}
+
+@keyframes research-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes research-counter-spin {
+    to {
+        transform: rotate(-360deg);
+    }
+}
+
+/* Separate agent execution iterations */
+
+.iteration-card {
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border: 1px solid #dce3eb;
+    border-radius: 8px;
+    background: #fafbfd;
+}
+
+.iteration-card:last-child {
+    margin-bottom: 0;
+}
+
+.iteration-card h3 {
+    margin-top: 4px;
+    margin-bottom: 14px;
+    color: #1b395e;
+}
+
+.tool-result-section {
+    margin-top: 10px;
+}

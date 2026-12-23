@@ -4,7 +4,7 @@ Tests for the Engineering Research Agent tools.
 
 from datetime import date
 
-from tools.amfi_nav import NAVRecord, parse_amfi_nav
+from tools.amfi_nav import NAVRecord, parse_amfi_historical_nav, parse_amfi_latest_nav
 from tools.web_search import web_search
 
 
@@ -136,7 +136,7 @@ def test_negative_improved_value():
     assert "error" in result
 
 
-def test_parse_amfi_nav():
+def test_parse_amfi_historical_nav():
     """Verify parsing of valid AMFI NAV records."""
 
     sample_data = """
@@ -150,7 +150,7 @@ HDFC Mutual Fund
 149368;HDFC Multi Cap Fund;Direct Plan;Growth Option;INF179KC1BS5;;20.308;02-Dec-2026
 """
 
-    records = parse_amfi_nav(sample_data)
+    records = parse_amfi_historical_nav(sample_data)
 
     assert len(records) == 3
 
@@ -165,7 +165,7 @@ HDFC Mutual Fund
     assert records[1].nav == 20.475
 
 
-def test_parse_amfi_nav_ignores_invalid_rows():
+def test_parse_amfi_historical_nav_ignores_invalid_rows():
     """Verify that malformed records are skipped."""
 
     sample_data = """
@@ -174,13 +174,13 @@ HDFC Mutual Fund
 Invalid;Record;With;Wrong;Data
 """
 
-    records = parse_amfi_nav(sample_data)
+    records = parse_amfi_historical_nav(sample_data)
 
     assert len(records) == 1
     assert records[0].scheme_code == 149368
 
 
-def test_parse_amfi_nav_sorts_records():
+def test_parse_amfi_historical_nav_sorts_records():
     """Verify chronological sorting within each scheme."""
 
     sample_data = """
@@ -188,7 +188,7 @@ def test_parse_amfi_nav_sorts_records():
 149368;HDFC Multi Cap Fund;Direct Plan;Growth Option;INF179KC1BS5;;20.475;01-Dec-2026
 """
 
-    records = parse_amfi_nav(sample_data)
+    records = parse_amfi_historical_nav(sample_data)
 
     assert records[0].nav_date == date(2026, 12, 1)
     assert records[1].nav_date == date(2026, 12, 7)
@@ -654,3 +654,30 @@ def test_fund_performance_long_period_no_warning():
     assert result["cagr_reliable"] is True
     assert result["cagr_warning"] is None
     assert result["period_days"] == 731
+
+def test_parse_amfi_latest_nav_maps_fields_correctly():
+    """Verify that the latest NAV parser maps AMFI columns correctly."""
+
+    sample_data = (
+        "Scheme Code;ISIN Div Payout/ ISIN Growth;"
+        "ISIN Div Reinvestment;Scheme Name;Plan;Option;"
+        "Net Asset Value;Date\n"
+        "148921;INF209KB1Y49;-;"
+        "Aditya Birla Sun Life Multi-Cap Fund;"
+        "Direct Plan;GROWTH;23.60;01-Dec-2026"
+    )
+
+    records = parse_amfi_latest_nav(sample_data)
+
+    assert len(records) == 1
+
+    record = records[0]
+
+    assert record.scheme_code == 148921
+    assert record.scheme_name == "Aditya Birla Sun Life Multi-Cap Fund"
+    assert record.plan == "Direct Plan"
+    assert record.option == "GROWTH"
+    assert record.isin_growth == "INF209KB1Y49"
+    assert record.isin_div_reinvestment == "-"
+    assert record.nav == 23.60
+    assert record.nav_date == date(2026, 12, 1)
