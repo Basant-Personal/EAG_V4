@@ -138,20 +138,20 @@ TOOL_DECLARATIONS = [
             "'query'. Do not use 'queries' or a list of search queries. "
             "Use max_results as an optional integer."
         ),
-        parameters={
-            "type": "OBJECT",
-            "properties": {
-                "query": {
-                    "type": "STRING",
-                    "description": "The mutual fund research search query."
-                },
-                "max_results": {
-                    "type": "INTEGER",
-                    "description": "Maximum number of search results."
-                }
+        parameters=types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "query": types.Schema(
+                    type=types.Type.STRING,
+                    description="The mutual fund research search query."
+                ),
+                "max_results": types.Schema(
+                    type=types.Type.INTEGER,
+                    description="Maximum number of search results."
+                )
             },
-            "required": ["query"]
-        }
+            required=["query"]
+        )
     ),
 
     types.FunctionDeclaration(
@@ -161,16 +161,16 @@ TOOL_DECLARATIONS = [
             "Use this to examine an AMC factsheet or other research "
             "source identified through web search."
         ),
-        parameters={
-            "type": "OBJECT",
-            "properties": {
-                "url": {
-                    "type": "STRING",
-                    "description": "The public webpage URL."
-                }
+        parameters=types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "url": types.Schema(
+                    type=types.Type.STRING,
+                    description="The public webpage URL."
+                )
             },
-            "required": ["url"]
-        }
+            required=["url"]
+        )
     ),
 
     types.FunctionDeclaration(
@@ -182,24 +182,24 @@ TOOL_DECLARATIONS = [
             "and option (Growth or IDCW). "
             "Never guess or invent a scheme code."
         ),
-        parameters={
-            "type": "OBJECT",
-            "properties": {
-                "fund_name": {
-                    "type": "STRING",
-                    "description": "Mutual fund scheme name, e.g. HDFC Liquid Fund."
-                },
-                "plan": {
-                    "type": "STRING",
-                    "description": "Investment plan: Direct or Regular."
-                },
-                "option": {
-                    "type": "STRING",
-                    "description": "Scheme option: Growth or IDCW."
-                },
+        parameters=types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "fund_name": types.Schema(
+                    type=types.Type.STRING,
+                    description="Mutual fund scheme name, e.g. HDFC Liquid Fund."
+                ),
+                "plan": types.Schema(
+                    type=types.Type.STRING,
+                    description="Investment plan: Direct or Regular."
+                ),
+                "option": types.Schema(
+                    type=types.Type.STRING,
+                    description="Scheme option: Growth or IDCW."
+                ),
             },
-            "required": ["fund_name", "plan", "option"],
-        },
+            required=["fund_name", "plan", "option"]
+        )
     ),
 
     types.FunctionDeclaration(
@@ -209,36 +209,36 @@ TOOL_DECLARATIONS = [
             "absolute return and CAGR of an Indian mutual fund scheme "
             "for a specified period."
         ),
-        parameters={
-            "type": "OBJECT",
-            "properties": {
-                "scheme_code": {
-                    "type": "INTEGER",
-                    "description": "The exact AMFI scheme code."
-                },
-                "category": {
-                    "type": "STRING",
-                    "description": (
+        parameters=types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "scheme_code": types.Schema(
+                    type=types.Type.INTEGER,
+                    description="The exact AMFI scheme code."
+                ),
+                "category": types.Schema(
+                    type=types.Type.STRING,
+                    description=(
                         "One of: Direct Growth, Direct IDCW, "
                         "Regular Growth, Regular IDCW."
                     )
-                },
-                "start_date": {
-                    "type": "STRING",
-                    "description": "Start date in YYYY-MM-DD format."
-                },
-                "end_date": {
-                    "type": "STRING",
-                    "description": "End date in YYYY-MM-DD format."
-                }
+                ),
+                "start_date": types.Schema(
+                    type=types.Type.STRING,
+                    description="Start date in YYYY-MM-DD format."
+                ),
+                "end_date": types.Schema(
+                    type=types.Type.STRING,
+                    description="End date in YYYY-MM-DD format."
+                )
             },
-            "required": [
+            required=[
                 "scheme_code",
                 "category",
                 "start_date",
                 "end_date"
             ]
-        }
+        )
     )
 ]
 
@@ -433,6 +433,12 @@ def run_agent(user_query: str) -> dict:
             }
 
         model_content = response.candidates[0].content
+        if model_content is None:
+            return {
+                "answer": "Gemini returned a response candidate without content.",
+                "execution_trace": execution_trace,
+                "error": "Missing candidate content."
+            }
 
         # STEP 2: Preserve the original model response,
         # including function calls and thought signatures.
@@ -475,6 +481,13 @@ def run_agent(user_query: str) -> dict:
         for function_call in function_calls:
 
             tool_name = function_call.name
+            if tool_name is None:
+                return {
+                    "answer": "Gemini returned a function call without a tool name.",
+                    "execution_trace": execution_trace,
+                    "error": "Missing function call name."
+                }
+
             arguments = dict(function_call.args or {})
 
             tool_result = execute_tool(
