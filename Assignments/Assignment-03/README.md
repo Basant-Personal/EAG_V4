@@ -10,6 +10,8 @@ identification and historical NAV analysis using AMFI data.
 > **Application type:** Standalone web application\
 > **Status:** Working prototype
 
+**GitHub repository:** [Basant-Personal/EAG_V4](https://github.com/Basant-Personal/EAG_V4)
+
 ## Features
 
 -   Research Indian mutual funds using natural-language questions.
@@ -125,6 +127,13 @@ private model reasoning or chain-of-thought.
 ``` text
 Assignment-03/
 ├── README.md
+├── screenshots/
+│   ├── execution-trace.png
+│   └── research-result.png
+├── logs/
+│   ├── example-01-axis-liquid-fund.md
+│   ├── example-02-hdfc-flexicap.md
+│   └── example-03-hdfc-vs-kotak.md
 └── backend/
     ├── main.py
     ├── agent.py
@@ -255,6 +264,17 @@ AMC or other credible sources. - `search_amfi_scheme` to identify each
 exact Direct Growth scheme. - `analyse_fund_performance` to calculate
 performance for both schemes over a consistent period.
 
+## Demonstration Examples
+
+These execution logs contain actual LLM interactions, tool calls,
+arguments and results from each run.
+
+| Example | Demonstration | Tools used |
+|---|---|---|
+| [Axis Liquid Fund](logs/example-01-axis-liquid-fund.md) | Historical performance analysis, including a warning that AMFI returned a future-dated NAV. | `search_amfi_scheme`, `analyse_fund_performance`, `web_search`, `fetch_webpage` |
+| [HDFC Flexi Cap Fund](logs/example-02-hdfc-flexicap.md) | Three-month absolute return and CAGR calculation for Direct Growth. | `search_amfi_scheme`, `web_search`, `analyse_fund_performance` |
+| [HDFC Flexi Cap vs Kotak Multi Cap](logs/example-03-hdfc-vs-kotak.md) | Comparative research covering expense ratios, investment objectives and performance. | `web_search`, `search_amfi_scheme`, `analyse_fund_performance` |
+
 ## Limitations and considerations
 
 -   Historical NAV analysis is limited to a maximum 90-calendar-day
@@ -281,6 +301,8 @@ performance for both schemes over a consistent period.
     appropriate network egress controls.
 
 ## Project Demonstration
+
+**Video:** [Watch the project demonstration](https://youtu.be/O1iCHeqNikM)
 
 ### Research Results
 

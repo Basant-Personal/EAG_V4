@@ -599,3 +599,28 @@ footer {
 .tool-result-section {
     margin-top: 10px;
 }
+
+/* Keep the execution trace heading and download button on one row. */
+.trace-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.trace-header-content {
+    flex: 1;
+}
+
+/* Keep the download button compact. */
+.download-log-button {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* Stack the elements on narrow screens. */
+@media (max-width: 600px) {
+    .trace-header {
+        flex-wrap: wrap;
+    }
+}

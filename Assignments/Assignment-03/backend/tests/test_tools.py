@@ -3,8 +3,14 @@ Tests for the Engineering Research Agent tools.
 """
 
 from datetime import date
+from unittest.mock import patch
 
-from tools.amfi_nav import NAVRecord, parse_amfi_historical_nav, parse_amfi_latest_nav
+from tools.amfi_nav import (
+    NAVRecord,
+    parse_amfi_historical_nav,
+    parse_amfi_latest_nav,
+    search_amfi_scheme,
+)
 from tools.web_search import web_search
 
 
@@ -681,3 +687,43 @@ def test_parse_amfi_latest_nav_maps_fields_correctly():
     assert record.isin_div_reinvestment == "-"
     assert record.nav == 23.60
     assert record.nav_date == date(2026, 12, 1)
+
+def test_search_amfi_scheme_handles_future_dated_nav():
+    """
+    Verify that a future-dated NAV does not cause scheme discovery
+    to fail or get presented as a current NAV.
+    """
+
+    # Simulate an AMFI catalogue containing a future-dated NAV.
+    sample_data = (
+        "120389;INF846K01CX4;-;"
+        "Axis Liquid Fund;Direct Plan;Growth Option;"
+        "3219.724;27-Dec-2026"
+    )
+
+    with patch("tools.amfi_nav.httpx.get") as mock_get:
+
+        mock_get.return_value.text = sample_data
+        mock_get.return_value.headers = {
+            "content-type": "text/plain"
+        }
+        mock_get.return_value.raise_for_status.return_value = None
+
+        result = search_amfi_scheme(
+            fund_name="Axis Liquid Fund",
+            plan="Direct",
+            option="Growth"
+        )
+
+    assert len(result) == 1
+
+    scheme = result[0]
+
+    # Scheme identity must remain available.
+    assert scheme["scheme_code"] == 120389
+    assert scheme["scheme_name"] == "Axis Liquid Fund"
+
+    # A future-dated NAV must not be presented as current.
+    assert scheme["nav"] is None
+    assert scheme["nav_date"] == "2026-12-27"
+    assert scheme["nav_date_warning"] is not None

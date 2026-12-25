@@ -70,11 +70,25 @@
         
         <section class="execution-panel">
 
-            <div class="section-header">
-                <h2>Agent Execution Trace</h2>
-                <p class="header-description">
-                    Follow the agent's LLM interactions and tool executions.
-                </p>
+            <div class="section-header trace-header">
+
+                <div class="trace-header-content">
+                    <h2>Agent Execution Trace</h2>
+
+                    <p class="header-description">
+                        Follow the agent's LLM interactions and tool executions.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    id="downloadLogButton"
+                    class="download-log-button"
+                    disabled
+                >
+                    Download Log
+                </button>
+
             </div>
 
             <div class="execution-content">

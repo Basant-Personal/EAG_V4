@@ -20,6 +20,10 @@ const answerContainer = document.getElementById("answer");
 const executionTraceContainer = document.getElementById("executionTrace");
 const systemStatus = document.getElementById("systemStatus");
 
+const downloadLogButton = document.getElementById("downloadLogButton");
+
+// Store the latest completed research run for Markdown export.
+let latestResearchLog = null;
 
 // --------------------------------------------------
 // HELPER: DISPLAY TEXT SAFELY
@@ -218,6 +222,10 @@ async function submitResearch(query) {
 
     systemStatus.textContent = "Running";
 
+    // Clear any previous run so an old log cannot be downloaded.
+    latestResearchLog = null;
+    downloadLogButton.disabled = true;
+
     displayLoadingIndicator();
     executionTraceContainer.replaceChildren();
 
@@ -246,6 +254,16 @@ async function submitResearch(query) {
         }
 
         const result = await response.json();
+
+        // Preserve the actual query, final answer and agent execution trace.
+        latestResearchLog = {
+            timestamp: new Date().toISOString(),
+            query: query,
+            answer: result.answer || "",
+            executionTrace: result.execution_trace || []
+        };
+
+        downloadLogButton.disabled = false;
 
         // Display the final answer and execution history.
         displayAnswer(result.answer);
@@ -330,4 +348,136 @@ document.querySelectorAll(".example-query").forEach((button) => {
 
         researchQuery.focus();
     });
+});
+
+// --------------------------------------------------
+// EXPORT AGENT EXECUTION LOG AS MARKDOWN
+// --------------------------------------------------
+
+function formatJsonCodeBlock(value) {
+    return [
+        "```json",
+        JSON.stringify(value, null, 2) ?? "null",
+        "```"
+    ].join("\n");
+}
+
+
+function buildExecutionLogMarkdown(log) {
+    const lines = [
+        "# Mutual Fund Research Agent — Execution Log",
+        "",
+        `**Run timestamp:** ${log.timestamp}`,
+        "",
+        "## Original user query",
+        "",
+        log.query,
+        "",
+        "## Agent interaction and tool execution history",
+        ""
+    ];
+
+    // Preserve the actual sequence of LLM requests and tool executions.
+    log.executionTrace.forEach((item) => {
+
+        if (item.type === "llm_response") {
+
+            lines.push(
+                `### Iteration ${item.step} — Gemini response`,
+                ""
+            );
+
+            const calls = item.function_calls || [];
+
+            if (calls.length > 0) {
+
+                calls.forEach((call, index) => {
+                    lines.push(
+                        `#### Function call ${index + 1}: ${call.name}`,
+                        "",
+                        formatJsonCodeBlock({
+                            name: call.name,
+                            id: call.id,
+                            arguments: call.arguments || {}
+                        }),
+                        ""
+                    );
+                });
+
+            } else {
+                lines.push(
+                    "Gemini did not request any tools in this iteration.",
+                    ""
+                );
+            }
+
+            if (item.text) {
+                lines.push(
+                    "**LLM response text:**",
+                    "",
+                    item.text,
+                    ""
+                );
+            }
+
+        } else if (item.type === "tool_execution") {
+
+            lines.push(
+                `### Iteration ${item.step} — Tool: ${item.tool}`,
+                "",
+                "**Actual tool arguments:**",
+                "",
+                formatJsonCodeBlock(item.arguments),
+                "",
+                "**Actual tool result:**",
+                "",
+                formatJsonCodeBlock(item.result),
+                ""
+            );
+        }
+    });
+
+    lines.push(
+        "## Final answer",
+        "",
+        log.answer || "No final answer was returned.",
+        ""
+    );
+
+    return lines.join("\n");
+}
+
+
+// Handle the execution-log download button.
+downloadLogButton.addEventListener("click", () => {
+
+    if (!latestResearchLog) {
+        return;
+    }
+
+    const markdown = buildExecutionLogMarkdown(
+        latestResearchLog
+    );
+
+    const blob = new Blob(
+        [markdown],
+        { type: "text/markdown;charset=utf-8" }
+    );
+
+    const downloadUrl = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    const timestamp = latestResearchLog.timestamp
+        .replace(/[:.]/g, "-");
+
+    link.href = downloadUrl;
+    link.download = `mutual-fund-research-${timestamp}.md`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    // Release the temporary download URL.
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
 });

@@ -265,8 +265,23 @@ def search_amfi_scheme(
                 "option": record.option,
                 "isin_growth": record.isin_growth,
                 "isin_div_reinvestment": record.isin_div_reinvestment,
-                "nav": record.nav,
+
+                # Do not present a future-dated NAV as current.
+                "nav": (
+                    record.nav
+                    if record.nav_date <= date.today()
+                    else None
+                ),
+
                 "nav_date": record.nav_date.isoformat(),
+
+                # Flag the date discrepancy for the agent and user.
+                "nav_date_warning": (
+                    "AMFI returned a future-dated NAV. "
+                    "Verify before treating it as current."
+                    if record.nav_date > date.today()
+                    else None
+                )
             })
 
     return matches

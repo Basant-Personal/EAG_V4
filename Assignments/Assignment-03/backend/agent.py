@@ -349,7 +349,13 @@ def run_agent(user_query: str) -> dict:
     5.  If information cannot be verified from available
         sources, clearly state that it could not be verified.
 
-    6.  For mutual fund performance analysis, follow this
+    6.  If a tool result contains a nav_date_warning, explicitly
+        disclose the warning in your response. Do not present
+        the associated NAV as current or verified. You may
+        continue historical performance analysis using the
+        scheme code if the historical NAV data is available.
+
+    7.  For mutual fund performance analysis, follow this
         sequence:
 
     a.  First call search_amfi_scheme to identify the
@@ -385,22 +391,22 @@ def run_agent(user_query: str) -> dict:
         the dates requested by the user, subject to AMFI's
         90-calendar-day limit.
 
-    7.  Use analyse_fund_performance for calculations based
+    8.  Use analyse_fund_performance for calculations based
         on historical AMFI NAV data. Do not calculate
         financial returns by guessing or inventing NAV values.
 
-    8.  For purely numerical NAV performance requests, use
+    9.  For purely numerical NAV performance requests, use
         the AMFI scheme discovery and performance tools.
         Use web_search and fetch_webpage when additional
         research, such as scheme objectives, expense ratios
         or fund characteristics, is required.
 
-    9.  Explain findings clearly and distinguish verified
+    10.  Explain findings clearly and distinguish verified
         facts from estimates or limitations. Flag CAGR as
         potentially misleading for periods shorter than
         one year.
 
-    10. Do not expose internal reasoning. Summarise relevant
+    11. Do not expose internal reasoning. Summarise relevant
         research decisions, tool calls and results instead.
     """
 
@@ -469,8 +475,41 @@ def run_agent(user_query: str) -> dict:
         # No function calls means Gemini has produced
         # its final response.
         if not function_calls:
+
+            # Start with Gemini's final response.
+            final_answer = response.text or ""
+
+            # Collect NAV warnings from actual tool results.
+            nav_warnings = []
+
+            for item in execution_trace:
+
+                if item.get("type") != "tool_execution":
+                    continue
+
+                tool_result = item.get("result")
+
+                # Scheme discovery returns a list of matching schemes.
+                if isinstance(tool_result, list):
+                    for scheme in tool_result:
+                        if isinstance(scheme, dict):
+                            warning = scheme.get("nav_date_warning")
+                            if warning:
+                                nav_warnings.append(
+                                    f"{scheme.get('scheme_name', 'Fund')} "
+                                    f"(NAV date: {scheme.get('nav_date')}): "
+                                    f"{warning}"
+                                )
+
+            # Append warnings if Gemini has not already communicated them.
+            for warning in nav_warnings:
+                if warning not in final_answer:
+                    final_answer += (
+                        "\n\n**NAV Data Warning:** " + warning
+                    )
+
             return {
-                "answer": response.text or "",
+                "answer": final_answer,
                 "execution_trace": execution_trace,
                 "iterations": iteration
             }
