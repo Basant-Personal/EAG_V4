@@ -20,13 +20,14 @@ app = FastAPI(
     description="Agentic AI research assistant for Indian mutual funds.",
     version="1.0.0"
 )
-# Resolve frontend directories relative to this file.
+# Resolve backend and frontend directories.
 BASE_DIR = Path(__file__).resolve().parent
+FRONTEND_DIR = BASE_DIR.parent / "frontend"
 
 # Serve CSS and JavaScript files.
 app.mount(
     "/static",
-    StaticFiles(directory=BASE_DIR / "static"),
+    StaticFiles(directory=FRONTEND_DIR / "static"),
     name="static"
 )
 
@@ -35,7 +36,7 @@ app.mount(
 def home():
     """Serve the application's homepage."""
 
-    return FileResponse(BASE_DIR / "templates" / "index.html")
+    return FileResponse(FRONTEND_DIR / "templates" / "index.html")
 
 @app.get("/health")
 def health_check():

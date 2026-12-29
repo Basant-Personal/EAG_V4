@@ -2,7 +2,7 @@
 Tests for the Engineering Research Agent tools.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from unittest.mock import patch
 
 from tools.amfi_nav import (
@@ -694,11 +694,14 @@ def test_search_amfi_scheme_handles_future_dated_nav():
     to fail or get presented as a current NAV.
     """
 
+    # Generate a date two days ahead of the test execution date.
+    future_date = date.today() + timedelta(days=2)
+
     # Simulate an AMFI catalogue containing a future-dated NAV.
     sample_data = (
         "120389;INF846K01CX4;-;"
         "Axis Liquid Fund;Direct Plan;Growth Option;"
-        "3219.724;27-Dec-2026"
+        f"3219.724;{future_date.strftime('%d-%b-%Y')}"
     )
 
     with patch("tools.amfi_nav.httpx.get") as mock_get:
@@ -725,5 +728,5 @@ def test_search_amfi_scheme_handles_future_dated_nav():
 
     # A future-dated NAV must not be presented as current.
     assert scheme["nav"] is None
-    assert scheme["nav_date"] == "2026-12-27"
+    assert scheme["nav_date"] == future_date.isoformat()
     assert scheme["nav_date_warning"] is not None
